@@ -29,6 +29,7 @@ add_executable(${PROJECT})
 target_sources(${PROJECT} PRIVATE
   main.c
   dac_pwm.c
+  func_gen.c
 )
 
 # print memory usage, enable all warnings

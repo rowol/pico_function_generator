@@ -4,6 +4,7 @@
 
 #pragma once
 
-bool dac_init(uint gpio, float level);
-void dac_set(float level);
+#include <stdbool.h>
 
+bool dac_init(uint gpio, float level, int freq_highest);
+void dac_set(float level);
