@@ -32,6 +32,10 @@ target_sources(${PROJECT} PRIVATE
   func_gen.c
 )
 
+# Serial debug monitor 
+add_subdirectory(dbgmon)
+
+
 # print memory usage, enable all warnings
 target_compile_options(${PROJECT} PRIVATE ) #-Wall -Wextra
 target_link_options(${PROJECT} PRIVATE -Xlinker --print-memory-usage)

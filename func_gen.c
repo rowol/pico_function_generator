@@ -56,4 +56,14 @@ void fg_init(int freq_sampling, int freq_gen)
 
 
 
+//Updates the running period for the running waveform generator
+//HACK, might be nicer to do this on a zero crossing?
+//void fg_set_freq(int freq_gen)
+void fg_set_freq(int freq_gen)
+{
+   m.freq_gen = freq_gen;   
+   m.cycle_max = m.freq_sampling/m.freq_gen - 1;
+}
+
+
 

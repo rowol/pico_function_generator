@@ -1,3 +1,13 @@
 .clang-format
 
 /build/
+
+
+# Tagging stuff
+.files2gtag
+GTAGS
+GPATH
+GRTAGS
+
+# Link to sdk (for tagging)
+/pico-sdk-2.2.1

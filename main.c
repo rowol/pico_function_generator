@@ -10,6 +10,7 @@
 
 #include "dac_pwm.h"
 #include "func_gen.h"
+#include "dbgmon.h"
 
 
 #define DAC_GPIO   27
@@ -26,16 +27,17 @@ int main(int, const char*)
    
    stdio_init_all();
 
-   printf("DAC_PWM test, setting value to %f\r", value);
-   
    dac_init(DAC_GPIO, value, HIGHEST_FREQ);     // PWM square wave generator, GPIO 27, variable DC
 
    //HACK, later fg_init should probably initialize the DAC and not start it running until it's configured?
-   fg_init(2*HIGHEST_FREQ, FREQ_GEN);  // Start function generator w/ Nyquist sampling rate 
+   fg_init(2*HIGHEST_FREQ, FREQ_GEN);  // Start function generator w/ Nyquist sampling rate
 
+   dbm_init();                         // Start the serial debug monitor
    
-   for (;;) 
-      sleep_ms(1000);
+   for (;;) {
+//    sleep_ms(1000);
+      dbm_processChar();
+   }
    
    return 0;
 }
