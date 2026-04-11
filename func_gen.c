@@ -16,7 +16,8 @@
 static struct 
 {
    int freq_sampling;
-   int freq_gen;
+   int freq_wav;
+   int freq_next;
    
    int cycle_ct;
    int cycle_max;
@@ -28,42 +29,50 @@ static struct
 
 static bool periodic_timer_callback(__unused struct repeating_timer *t)
 {
-   //For now, just hardcode a freq_gen sawtooth wave for testing 
+   //For now, just hardcode a freq_wav sawtooth wave for testing
    dac_set((float)m.cycle_ct/m.cycle_max);
 
-   if (++m.cycle_ct > m.cycle_max)
+   if (++m.cycle_ct > m.cycle_max) {
       m.cycle_ct = 0;
+
+      //If there was a request to change frequency, do it now
+      if (m.freq_next > 0) {
+         m.freq_wav  = m.freq_next;
+         m.cycle_max = m.freq_sampling/m.freq_wav - 1;
+         m.freq_next = 0;
+      }
+   }
 
    return true;         //Keep repeating 
 }
 
 
 
-void fg_init(int freq_sampling, int freq_gen)
+void fg_init(int freq_sampling, int freq_wav)
 {
    m.freq_sampling = freq_sampling;
-   m.freq_gen = freq_gen;
+   m.freq_wav = freq_wav;
+   m.freq_next = 0;
    
    m.cycle_ct = 0;
-   m.cycle_max = m.freq_sampling/m.freq_gen - 1;
+   m.cycle_max = m.freq_sampling/m.freq_wav - 1;
 
-   //Set up timer to write the DAC_PWM samples
+   //Set up periodic timer to write the DAC_PWM samples (negative for fixed intervals)
    static struct repeating_timer timer;
-
-   // Start periodic timer (negative for fixed intervals)
    add_repeating_timer_us(-1000000/(int)m.freq_sampling, periodic_timer_callback, NULL, &timer);
 }
 
 
 
-//Updates the running period for the running waveform generator
-//HACK, might be nicer to do this on a zero crossing?
-//void fg_set_freq(int freq_gen)
-void fg_set_freq(int freq_gen)
+
+//Requests to change the frequency for the running waveform generator
+//This will be processed by timer callback on the next PWM counter reset
+void fg_set_freq(int freq_wav)
 {
-   m.freq_gen = freq_gen;   
-   m.cycle_max = m.freq_sampling/m.freq_gen - 1;
+   m.freq_next = freq_wav;   
 }
+
+
 
 
 
