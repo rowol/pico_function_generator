@@ -68,20 +68,7 @@ static void help(void);
 static void helpSpecific(char * command);
 bool processLine(char * szLine, const DISPATCH * dispatchTable);
 
-
-
-
-
-////////////////////////////////////////////////////////////
-//System specific functions
-////////////////////////////////////////////////////////////
-
-inline bool dbm_getChar(char* pChr)    {return db_getChar(pChr);}
-
-inline void dbm_outChar(char c)           {db_outChar(c);}
-inline void dbm_outLine(const char* sz)   {db_outMsg(sz);}   //Adds \r to end of line
-inline void dbm_outStr(const char* sz)    {db_outStr(sz);}
-inline void dbm_outPrompt(void)           {db_outStr("$ ");}
+inline void outPrompt(void) {db_outStr("$ ");}
 
 
 
@@ -117,8 +104,8 @@ static const DISPATCH dispatch_table[] =
 
 void dbm_init(void)
 {
-   dbm_outStr("Good day, eh, and welcome to some random Pico W project!\r\n");
-   dbm_outPrompt();
+   db_outStr("Good day, eh, and welcome to some random Pico W project!\r\n");
+   outPrompt();
 }
 
 
@@ -141,10 +128,10 @@ bool dbm_processChar(void)
    //Buffer up characters from the debug monitor input.   When there is a complete
    //line, send it to the command interpreter
    char c;
-   if (!dbm_getChar(&c))
+   if (!db_getChar(&c))
       return false;
 
-   dbm_outChar(c);                           //Echo character to user
+   db_outChar(c);                            //Echo character to user
 
    if (c=='\n')                              //Assume lines end with \r\n, so ignore \n if we see one
       return false;
@@ -166,13 +153,13 @@ bool dbm_processChar(void)
    }
 
    //If we got a <CR>, process the command
-   dbm_outStr("\r");                         //Echo <CR> to user
+   db_outStr("\r");                         //Echo <CR> to user
    *pszHead++ = '\0';                        //NULL terminate
    if (!processLine(szLine, dispatch_table))	//Dispatch the command
-      dbm_outLine("Error: command not understood");
+      db_outMsg("Error: command not understood");
          
    pszHead = szLine;		                     //Reset the buffer
-   dbm_outPrompt();
+   outPrompt();
    return true;
 }
 
@@ -267,7 +254,7 @@ void cmdDispatch(char* szLine, const DISPATCH* pDispatchTableEntry)
 
       sprintf(g_szResult, pDispatchTableEntry->szResultFormat, result);
    }
-   dbm_outLine(g_szResult);
+   db_outMsg(g_szResult);
 }
 
 
@@ -276,14 +263,14 @@ void help(void)
 {
    DISPATCH* pDispatchTable ;
 
-    dbm_outLine ("Debug Monitor Commands ...") ;
+    db_outMsg ("Debug Monitor Commands ...") ;
 
     pDispatchTable = (DISPATCH *)dispatch_table ;
 
     while (strlen(pDispatchTable->szFormat) > 0) {
 //        dbm_outStr(pDispatchTable->szFormat) ;
        db_printf("%-20s", pDispatchTable->szFormat) ;
-       dbm_outLine(pDispatchTable->szDescription);
+       db_outMsg(pDispatchTable->szDescription);
        ++pDispatchTable ;
     }
 }
@@ -296,7 +283,7 @@ void helpSpecific (char * command)
    const DISPATCH* pDispatchEntry;
 
     if (!*command) {
-        dbm_outLine ("Error: Command not found");
+        db_outMsg ("Error: Command not found");
         return ;
     }
 
@@ -304,13 +291,13 @@ void helpSpecific (char * command)
     pDispatchEntry = cmdLookup(command, pDispatchTable);
 
     if (pDispatchEntry == NULL) {
-        dbm_outLine("Error: Command not found - try '?'");
+        db_outMsg("Error: Command not found - try '?'");
         return ;
     }
 
-    dbm_outLine(pDispatchEntry->szFormat);
-    dbm_outLine(pDispatchEntry->szResultFormat);
-    dbm_outLine(pDispatchEntry->szDescription);
+    db_outMsg(pDispatchEntry->szFormat);
+    db_outMsg(pDispatchEntry->szResultFormat);
+    db_outMsg(pDispatchEntry->szDescription);
 }
 
 
