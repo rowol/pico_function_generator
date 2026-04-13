@@ -35,8 +35,7 @@ int main(int, const char*)
    dbm_init();                         // Start the serial debug monitor
    
    for (;;) {
-//    sleep_ms(1000);
-      dbm_processChar();
+      dbm_processChar();               // Debug monitory process
    }
    
    return 0;

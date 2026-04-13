@@ -5,14 +5,20 @@
 
 #include <stdio.h>
 #include <stdbool.h>
+#include <math.h>
 
 #include "pico/stdlib.h"
-//#include "pico/time.h"
 
+#include "func_gen.h"
 #include "dac_pwm.h"
 
 
 
+const float PI = 3.1415927f;
+
+
+
+//Singleton object
 static struct 
 {
    int freq_sampling;
@@ -21,16 +27,57 @@ static struct
    
    int cycle_ct;
    int cycle_max;
+
+   int shape;         //Waveform shape
+   int shape_next;
 } m;
 
     
 
 
+// Get the current sample, based on the waveform shape
+// (Square/sawtooth/triangle start at lowest value, not zero crossing)
+static float get_sample(void)
+{
+   float phase = (float)m.cycle_ct/m.cycle_max;   //Normalized phase
 
+   switch (m.shape) {
+      case WT_SQUARE:
+         return m.cycle_ct > m.cycle_max/2 ? 0.0 : 1.0;
+
+      case WT_SAWTOOTH:
+         return phase;
+
+      case WT_TRIANGLE:
+         if (phase < 0.5)
+            return phase*2;
+         else
+            return (1.0 - phase)*2;
+
+      // sinf is faster than sin, but probably still not the best function to call in an interrupt/timer callback
+      // context.  (Using sin was causing the Pico to hang when set to WT_SINE)   It would probably be a better
+      // idea to maybe populate a sine table up front (?), use foreground processing, etc ... ?
+      case WT_SINE:
+         return (sinf(m.cycle_ct*2.0*PI/m.cycle_max) + 1.0) / 2.0;
+
+      case WT_ARBITRARY:
+         printf("ERR: Arbitrary waveform not yet supported\r");
+         assert(false);
+         return -1;
+
+      default:
+         printf("ERR: Unknown waveform shape\r");
+         assert(false);
+         return -1;
+   }
+}
+
+
+
+//Timer callbacks are called in an interrupt context
 static bool periodic_timer_callback(__unused struct repeating_timer *t)
 {
-   //For now, just hardcode a freq_wav sawtooth wave for testing
-   dac_set((float)m.cycle_ct/m.cycle_max);
+   dac_set(get_sample());
 
    if (++m.cycle_ct > m.cycle_max) {
       m.cycle_ct = 0;
@@ -40,6 +87,12 @@ static bool periodic_timer_callback(__unused struct repeating_timer *t)
          m.freq_wav  = m.freq_next;
          m.cycle_max = m.freq_sampling/m.freq_wav - 1;
          m.freq_next = 0;
+      }
+
+      //If there was a request to change the shape, do it now
+      if (m.shape_next != WT_NONE) {
+         m.shape = m.shape_next;
+         m.shape_next = WT_NONE;
       }
    }
 
@@ -57,6 +110,9 @@ void fg_init(int freq_sampling, int freq_wav)
    m.cycle_ct = 0;
    m.cycle_max = m.freq_sampling/m.freq_wav - 1;
 
+   m.shape = WT_SQUARE;
+   m.shape_next = WT_NONE;
+
    //Set up periodic timer to write the DAC_PWM samples (negative for fixed intervals)
    static struct repeating_timer timer;
    add_repeating_timer_us(-1000000/(int)m.freq_sampling, periodic_timer_callback, NULL, &timer);
@@ -70,6 +126,14 @@ void fg_init(int freq_sampling, int freq_wav)
 void fg_set_freq(int freq_wav)
 {
    m.freq_next = freq_wav;   
+}
+
+
+//Requests to change the waveform shape for the running waveform generator
+//This will be processed by timer callback on the next PWM counter reset
+void fg_set_shape(WAVEFORM_SHAPE shape)
+{
+   m.shape_next = shape;
 }
 
 

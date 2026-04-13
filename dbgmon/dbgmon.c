@@ -73,7 +73,8 @@ inline void outPrompt(void) {db_outStr("$ ");}
 
 
 //Debugging functions
-int cmd_set_freq(int* pFreq);
+static int cmd_set_freq(int* pFreq);
+static int cmd_set_shape(char* pcShape);
 
 
 ////////////////////////////////////////////////////////////
@@ -83,6 +84,7 @@ int cmd_set_freq(int* pFreq);
 static const DISPATCH dispatch_table[] =
 {
    {" f %d", (FunctionPointer)cmd_set_freq, NULL, "Set waveform frequency"},
+   {" s %c", (FunctionPointer)cmd_set_shape, NULL, "Set waveform shape (s=sine, w=sawtooth, t=triangle, q=square, a=arbitrary"},
    
    {" info %s", (FunctionPointer) helpSpecific, "", "Show detailed help information"},
 
@@ -355,10 +357,33 @@ static int getTokenCount(const char* p)
 // Test functions
 ////////////////////////////////////////////////////////////////////////////////////
 
-int cmd_set_freq(int* pFreq)
+static int cmd_set_freq(int* pFreq)
 {
    db_printf("Setting function generator freq to %d\r", *pFreq);
    fg_set_freq(*pFreq);
+   return 0;
+}
+
+
+
+static int cmd_set_shape(char* pcShape)
+{
+   WAVEFORM_SHAPE shape=WT_NONE;
+   
+   switch (*pcShape) {
+      case 's': shape = WT_SINE;        break;
+      case 'w': shape = WT_SAWTOOTH;    break;
+      case 't': shape = WT_TRIANGLE;    break;
+      case 'q': shape = WT_SQUARE;      break;
+      case 'a': shape = WT_ARBITRARY;   break;
+
+      default:
+         db_printf("ERR: invalid shape %c\r", *pcShape);
+         return -1;
+   }
+   
+   db_printf("Setting function generator waveform shape %c\r", *pcShape);
+   fg_set_shape(shape);
    return 0;
 }
 
