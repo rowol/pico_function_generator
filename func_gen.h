@@ -5,7 +5,11 @@
 
 #pragma once
 
+#include <stdbool.h>
+
 #include "pico/stdlib.h"
+
+
 
 typedef enum {
    WT_NONE,
@@ -18,6 +22,6 @@ typedef enum {
 
 
 void fg_init(int freq_sampling, int freq_wav);
-void fg_set_freq(int freq);
-void fg_set_shape(WAVEFORM_SHAPE shape);
+bool fg_set_freq(int freq);
+bool fg_set_shape(WAVEFORM_SHAPE shape);
 

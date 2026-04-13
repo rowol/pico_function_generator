@@ -123,17 +123,41 @@ void fg_init(int freq_sampling, int freq_wav)
 
 //Requests to change the frequency for the running waveform generator
 //This will be processed by timer callback on the next PWM counter reset
-void fg_set_freq(int freq_wav)
+bool fg_set_freq(int freq_wav)
 {
-   m.freq_next = freq_wav;   
+   //Highest frequency that can be generated is determined by Nyquist rate sampling freq
+   if (freq_wav > m.freq_sampling/2) {
+      printf("ERR: can't set function generator to %dhz, max is %dhz\r", freq_wav, m.freq_sampling/2);
+      return false;
+   }
+
+   m.freq_next = freq_wav;
+   return true;
 }
 
 
 //Requests to change the waveform shape for the running waveform generator
 //This will be processed by timer callback on the next PWM counter reset
-void fg_set_shape(WAVEFORM_SHAPE shape)
+bool fg_set_shape(WAVEFORM_SHAPE shape)
 {
+   switch (shape) {
+      case WT_SQUARE:
+      case WT_SAWTOOTH:
+      case WT_TRIANGLE:
+      case WT_SINE:
+         break;
+
+      case WT_ARBITRARY:      //Currently not supported
+         printf("ERR: set shape to arbitraty currently not supported\r");
+         return false;
+
+      default:
+         printf("ERR: set shape to invalid value %d\r", shape);
+         return false;
+   }
+
    m.shape_next = shape;
+   return true;
 }
 
 

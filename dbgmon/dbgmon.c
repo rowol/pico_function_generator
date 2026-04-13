@@ -84,8 +84,10 @@ static int cmd_set_shape(char* pcShape);
 static const DISPATCH dispatch_table[] =
 {
    {" f %d", (FunctionPointer)cmd_set_freq, NULL, "Set waveform frequency"},
-   {" s %c", (FunctionPointer)cmd_set_shape, NULL, "Set waveform shape (s=sine, w=sawtooth, t=triangle, q=square, a=arbitrary"},
+   {" s %c", (FunctionPointer)cmd_set_shape, NULL, "Set waveform shape (s=sine, w=sawtooth, t=triangle, q=square, a=arbitrary)"},
    
+   {" ", (FunctionPointer)NULL, NULL, NULL},         //RSW - blank line? (for formatting only)
+
    {" info %s", (FunctionPointer) helpSpecific, "", "Show detailed help information"},
 
    /* This code is only here to provide the user with useful help  information.  The implimentation of the repeat
@@ -359,8 +361,11 @@ static int getTokenCount(const char* p)
 
 static int cmd_set_freq(int* pFreq)
 {
-   db_printf("Setting function generator freq to %d\r", *pFreq);
-   fg_set_freq(*pFreq);
+   if (fg_set_freq(*pFreq))
+      db_printf("Set function generator freq to %d\r", *pFreq);
+   else
+      db_printf("ERR: Setting function generator freq to %d failed\r", *pFreq);
+
    return 0;
 }
 
@@ -382,8 +387,11 @@ static int cmd_set_shape(char* pcShape)
          return -1;
    }
    
-   db_printf("Setting function generator waveform shape %c\r", *pcShape);
-   fg_set_shape(shape);
+   if (fg_set_shape(shape))
+      db_printf("Set function generator waveform shape %c\r", *pcShape);
+   else
+      db_printf("ERR: Setting function generator shape to %c failed\r", *pcShape);
+
    return 0;
 }
 
