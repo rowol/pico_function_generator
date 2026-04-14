@@ -21,7 +21,7 @@ typedef enum {
 } WAVEFORM_SHAPE;
 
 
-void fg_init(int freq_sampling, int freq_wav);
+void fg_init(int freq_max, int freq);
 bool fg_set_freq(int freq);
 bool fg_set_shape(WAVEFORM_SHAPE shape);
 

@@ -1,24 +1,20 @@
 //
 // MAIN.C
+// Function generator, controlled by serial debug monitor
 //
-
 
 #include <stdio.h>
 #include <stdint.h>
 
 #include "pico/stdlib.h"
 
-#include "dac_pwm.h"
 #include "func_gen.h"
 #include "dbgmon.h"
 
 
-#define DAC_GPIO   27
 
-
-const int HIGHEST_FREQ = 20000;                // Set highest frequency PWM can produce
-
-const int FREQ_GEN = 5000;                     // For testing 
+const int FG_HIGHEST_FREQ = 20000;             // Set highest frequency function generator can produce
+const int FG_FREQ = 5000;                      // Initial function generator frequency
 
 
 int main(int, const char*)
@@ -27,15 +23,13 @@ int main(int, const char*)
    
    stdio_init_all();
 
-   dac_init(DAC_GPIO, value, HIGHEST_FREQ);     // PWM square wave generator, GPIO 27, variable DC
-
-   //HACK, later fg_init should probably initialize the DAC and not start it running until it's configured?
-   fg_init(2*HIGHEST_FREQ, FREQ_GEN);  // Start function generator w/ Nyquist sampling rate
+   fg_init(FG_HIGHEST_FREQ, FG_FREQ);  // Start function generator
 
    dbm_init();                         // Start the serial debug monitor
-   
+
+   //Function generator's timer runs in interrupt context
    for (;;) {
-      dbm_processChar();               // Debug monitory process
+      dbm_processChar();               // Debug monitor process
    }
    
    return 0;

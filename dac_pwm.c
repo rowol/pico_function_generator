@@ -27,7 +27,7 @@ static struct
 
 
 //Init sets highest frequency PWM can produce
-bool dac_init(uint gpio, float level, int freq_highest)
+bool dac_init(uint gpio, float level, int freq_max)
 {
    m.gpio = gpio;
    m.level = level;
@@ -42,7 +42,7 @@ bool dac_init(uint gpio, float level, int freq_highest)
 
    //To set the wrap for the highest frequency we'd like to produce, we'd like the PWM cycle to run at
    //twice the highest frequency (i.e. Nyquist sampling rate)
-   m.wrap = clock_get_hz(clk_sys)/(freq_highest*2);
+   m.wrap = clock_get_hz(clk_sys)/(freq_max*2);
    if (m.wrap >= 1<<16)                   //Sanity check
       return false;
 // m.wrap = m.wrap/2*2;                   //Wrap should be even 

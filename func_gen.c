@@ -14,6 +14,10 @@
 
 
 
+#ifndef DAC_GPIO
+ #define DAC_GPIO   27
+#endif
+
 const float PI = 3.1415927f;
 
 
@@ -22,7 +26,7 @@ const float PI = 3.1415927f;
 static struct 
 {
    int freq_sampling;
-   int freq_wav;
+   int freq;
    int freq_next;
    
    int cycle_ct;
@@ -84,8 +88,8 @@ static bool periodic_timer_callback(__unused struct repeating_timer *t)
 
       //If there was a request to change frequency, do it now
       if (m.freq_next > 0) {
-         m.freq_wav  = m.freq_next;
-         m.cycle_max = m.freq_sampling/m.freq_wav - 1;
+         m.freq  = m.freq_next;
+         m.cycle_max = m.freq_sampling/m.freq - 1;
          m.freq_next = 0;
       }
 
@@ -101,17 +105,22 @@ static bool periodic_timer_callback(__unused struct repeating_timer *t)
 
 
 
-void fg_init(int freq_sampling, int freq_wav)
+void fg_init(int freq_max, int freq)
 {
-   m.freq_sampling = freq_sampling;
-   m.freq_wav = freq_wav;
+   m.freq_sampling = 2*freq_max;       //Nyquist sampling rate
+   m.freq = freq;
    m.freq_next = 0;
    
    m.cycle_ct = 0;
-   m.cycle_max = m.freq_sampling/m.freq_wav - 1;
+   m.cycle_max = m.freq_sampling/m.freq - 1;
 
    m.shape = WT_SQUARE;
    m.shape_next = WT_NONE;
+
+   //Initialize the PWM DAC
+   //Set highest frequency PWM DAC can produce, which determines the wrap count for the PWM
+   dac_init(DAC_GPIO, /*dc=*/get_sample(), freq_max);     // PWM square wave generator, GPIO 27, variable DC
+
 
    //Set up periodic timer to write the DAC_PWM samples (negative for fixed intervals)
    static struct repeating_timer timer;
@@ -123,15 +132,15 @@ void fg_init(int freq_sampling, int freq_wav)
 
 //Requests to change the frequency for the running waveform generator
 //This will be processed by timer callback on the next PWM counter reset
-bool fg_set_freq(int freq_wav)
+bool fg_set_freq(int freq)
 {
-   //Highest frequency that can be generated is determined by Nyquist rate sampling freq
-   if (freq_wav > m.freq_sampling/2) {
-      printf("ERR: can't set function generator to %dhz, max is %dhz\r", freq_wav, m.freq_sampling/2);
+   //Max frequency that can be generated is determined by Nyquist rate sampling freq
+   if (freq > m.freq_sampling/2) {
+      printf("ERR: can't set function generator to %dhz, max is %dhz\r", freq, m.freq_sampling/2);
       return false;
    }
 
-   m.freq_next = freq_wav;
+   m.freq_next = freq;
    return true;
 }
 
