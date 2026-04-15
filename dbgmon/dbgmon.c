@@ -84,7 +84,7 @@ static int cmd_set_shape(char* pcShape);
 static const DISPATCH dispatch_table[] =
 {
    {" f %d", (FunctionPointer)cmd_set_freq, NULL, "Set waveform frequency"},
-   {" s %c", (FunctionPointer)cmd_set_shape, NULL, "Set waveform shape (s=sine, w=sawtooth, t=triangle, q=square, a=arbitrary)"},
+   {" s %c", (FunctionPointer)cmd_set_shape, NULL, "Set waveform shape (s=sine, w=sawtooth, t=triangle, q=square)"},
    
    {" ", (FunctionPointer)NULL, NULL, NULL},         //RSW - blank line? (for formatting only)
 
@@ -380,7 +380,6 @@ static int cmd_set_shape(char* pcShape)
       case 'w': shape = WT_SAWTOOTH;    break;
       case 't': shape = WT_TRIANGLE;    break;
       case 'q': shape = WT_SQUARE;      break;
-      case 'a': shape = WT_ARBITRARY;   break;
 
       default:
          db_printf("ERR: invalid shape %c\r\n", *pcShape);

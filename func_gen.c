@@ -64,11 +64,6 @@ static float get_sample(void)
       case WT_SINE:
          return (sinf(m.cycle_ct*2.0*PI/m.cycle_max) + 1.0) / 2.0;
 
-      case WT_ARBITRARY:
-         printf("ERR: Arbitrary waveform not yet supported\r\n");
-         assert(false);
-         return -1;
-
       default:
          printf("ERR: Unknown waveform shape\r\n");
          assert(false);
@@ -155,10 +150,6 @@ bool fg_set_shape(WAVEFORM_SHAPE shape)
       case WT_TRIANGLE:
       case WT_SINE:
          break;
-
-      case WT_ARBITRARY:      //Currently not supported
-         printf("ERR: set shape to arbitraty currently not supported\r\n");
-         return false;
 
       default:
          printf("ERR: set shape to invalid value %d\r\n", shape);

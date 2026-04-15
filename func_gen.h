@@ -17,7 +17,6 @@ typedef enum {
    WT_SAWTOOTH,
    WT_TRIANGLE,
    WT_SINE,
-   WT_ARBITRARY,
 } WAVEFORM_SHAPE;
 
 
