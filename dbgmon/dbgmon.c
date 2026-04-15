@@ -152,7 +152,7 @@ bool dbm_processChar(void)
    assert(pszHead-szLine < CMD_LEN_MAX);
 
    if (c!='\r') {
-      *pszHead++ = c;		                 	//Store char and move on to the next
+      *pszHead++ = c;                         //Store char and move on to the next
       return false;
    }
 
@@ -162,7 +162,7 @@ bool dbm_processChar(void)
    if (!processLine(szLine, dispatch_table))  //Dispatch the command
       db_outMsg("Error: command not understood");
          
-   pszHead = szLine;		                     //Reset the buffer
+   pszHead = szLine;                          //Reset the buffer
    outPrompt();
    return true;
 }
@@ -172,13 +172,13 @@ bool dbm_processChar(void)
 bool processLine(char * szLine, const DISPATCH * dispatchTable)
 {
    const DISPATCH *pDispatchEntry ;
-   static char szLineLast[CMD_LEN_MAX]; 	//Process the ! repeat command
+   static char szLineLast[CMD_LEN_MAX];   //Process the ! repeat command
 
    // If the command is the ! character then replace the command with the previous command.
    if(strcmp(szLine,"!") == 0)
       strcpy(szLine, szLineLast);
    else
-      strcpy(szLineLast, szLine);    // Otherwise save the current command in the static buffer.
+      strcpy(szLineLast, szLine);         // Otherwise save the current command in the static buffer.
 
    pDispatchEntry = cmdLookup (szLine, dispatchTable);
    if (pDispatchEntry != NULL) {
@@ -267,16 +267,15 @@ void help(void)
 {
    DISPATCH* pDispatchTable ;
 
-    db_outMsg ("Debug Monitor Commands ...") ;
+   db_outMsg ("Debug Monitor Commands ...") ;
 
-    pDispatchTable = (DISPATCH *)dispatch_table ;
+   pDispatchTable = (DISPATCH *)dispatch_table ;
 
-    while (strlen(pDispatchTable->szFormat) > 0) {
-//        dbm_outStr(pDispatchTable->szFormat) ;
-       db_printf("%-20s", pDispatchTable->szFormat) ;
-       db_outMsg(pDispatchTable->szDescription);
-       ++pDispatchTable ;
-    }
+   while (strlen(pDispatchTable->szFormat) > 0) {
+      db_printf("%-20s", pDispatchTable->szFormat) ;
+      db_outMsg(pDispatchTable->szDescription);
+      ++pDispatchTable ;
+   }
 }
 
 
@@ -286,22 +285,22 @@ void helpSpecific (char * command)
    const DISPATCH* pDispatchTable;
    const DISPATCH* pDispatchEntry;
 
-    if (!*command) {
-        db_outMsg ("Error: Command not found");
-        return ;
-    }
+   if (!*command) {
+      db_outMsg ("Error: Command not found");
+      return ;
+   }
 
-    pDispatchTable = (DISPATCH*)dispatch_table;
-    pDispatchEntry = cmdLookup(command, pDispatchTable);
+   pDispatchTable = (DISPATCH*)dispatch_table;
+   pDispatchEntry = cmdLookup(command, pDispatchTable);
 
-    if (pDispatchEntry == NULL) {
-        db_outMsg("Error: Command not found - try '?'");
-        return ;
-    }
+   if (pDispatchEntry == NULL) {
+      db_outMsg("Error: Command not found - try '?'");
+      return ;
+   }
 
-    db_outMsg(pDispatchEntry->szFormat);
-    db_outMsg(pDispatchEntry->szResultFormat);
-    db_outMsg(pDispatchEntry->szDescription);
+   db_outMsg(pDispatchEntry->szFormat);
+   db_outMsg(pDispatchEntry->szResultFormat);
+   db_outMsg(pDispatchEntry->szDescription);
 }
 
 
@@ -336,7 +335,7 @@ static int getTokenCount(const char* p)
 
       switch (state) {
          case WHITE_SPACE:
-            if(*p != ' ') {   	  //Change from white to char is a new token 
+            if(*p != ' ') {        //Change from white to char is a new token 
                state = CHARACTER;
                count++;
             }
@@ -389,7 +388,7 @@ static int cmd_set_shape(char* pcShape)
    if (fg_set_shape(shape))
       db_printf("Set function generator waveform shape %c\r\n", *pcShape);
    else
-      db_printf("ERR: Setting function generator shape to %c failed\r\n", *pcShape);
+      db_printf("ERR: Setting function generator waveform shape to %c failed\r\n", *pcShape);
 
    return 0;
 }
