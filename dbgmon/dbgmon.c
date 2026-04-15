@@ -157,9 +157,9 @@ bool dbm_processChar(void)
    }
 
    //If we got a <CR>, process the command
-   db_outStr("\r");                         //Echo <CR> to user
-   *pszHead++ = '\0';                        //NULL terminate
-   if (!processLine(szLine, dispatch_table))	//Dispatch the command
+   db_outStr("\r\n");                         //Echo <CR> to user
+   *pszHead++ = '\0';                         //NULL terminate
+   if (!processLine(szLine, dispatch_table))  //Dispatch the command
       db_outMsg("Error: command not understood");
          
    pszHead = szLine;		                     //Reset the buffer
@@ -362,9 +362,9 @@ static int getTokenCount(const char* p)
 static int cmd_set_freq(int* pFreq)
 {
    if (fg_set_freq(*pFreq))
-      db_printf("Set function generator freq to %d\r", *pFreq);
+      db_printf("Set function generator freq to %d\r\n", *pFreq);
    else
-      db_printf("ERR: Setting function generator freq to %d failed\r", *pFreq);
+      db_printf("ERR: Setting function generator freq to %d failed\r\n", *pFreq);
 
    return 0;
 }
@@ -383,14 +383,14 @@ static int cmd_set_shape(char* pcShape)
       case 'a': shape = WT_ARBITRARY;   break;
 
       default:
-         db_printf("ERR: invalid shape %c\r", *pcShape);
+         db_printf("ERR: invalid shape %c\r\n", *pcShape);
          return -1;
    }
    
    if (fg_set_shape(shape))
-      db_printf("Set function generator waveform shape %c\r", *pcShape);
+      db_printf("Set function generator waveform shape %c\r\n", *pcShape);
    else
-      db_printf("ERR: Setting function generator shape to %c failed\r", *pcShape);
+      db_printf("ERR: Setting function generator shape to %c failed\r\n", *pcShape);
 
    return 0;
 }

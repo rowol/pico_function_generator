@@ -13,7 +13,7 @@
 
 void db_outChar(char c)        {putchar(c);}
 void db_outStr(const char* sz) {printf("%s", sz);}
-void db_outMsg(const char* sz) {printf("%s\r", sz);}
+void db_outMsg(const char* sz) {printf("%s\r\n", sz);}
 
 bool db_getChar(char* p)
 {

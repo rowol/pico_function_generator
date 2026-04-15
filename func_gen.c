@@ -65,12 +65,12 @@ static float get_sample(void)
          return (sinf(m.cycle_ct*2.0*PI/m.cycle_max) + 1.0) / 2.0;
 
       case WT_ARBITRARY:
-         printf("ERR: Arbitrary waveform not yet supported\r");
+         printf("ERR: Arbitrary waveform not yet supported\r\n");
          assert(false);
          return -1;
 
       default:
-         printf("ERR: Unknown waveform shape\r");
+         printf("ERR: Unknown waveform shape\r\n");
          assert(false);
          return -1;
    }
@@ -136,7 +136,7 @@ bool fg_set_freq(int freq)
 {
    //Max frequency that can be generated is determined by Nyquist rate sampling freq
    if (freq > m.freq_sampling/2) {
-      printf("ERR: can't set function generator to %dhz, max is %dhz\r", freq, m.freq_sampling/2);
+      printf("ERR: can't set function generator to %dhz, max is %dhz\r\n", freq, m.freq_sampling/2);
       return false;
    }
 
@@ -157,11 +157,11 @@ bool fg_set_shape(WAVEFORM_SHAPE shape)
          break;
 
       case WT_ARBITRARY:      //Currently not supported
-         printf("ERR: set shape to arbitraty currently not supported\r");
+         printf("ERR: set shape to arbitraty currently not supported\r\n");
          return false;
 
       default:
-         printf("ERR: set shape to invalid value %d\r", shape);
+         printf("ERR: set shape to invalid value %d\r\n", shape);
          return false;
    }
 
